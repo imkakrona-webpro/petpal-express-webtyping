@@ -1,0 +1,1040 @@
+<!doctype html>
+<html lang="km">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 48 48%27%3E%3Crect width=%2748%27 height=%2748%27 rx=%2712%27 fill=%27%230b7a75%27/%3E%3Crect x=%2714%27 y=%2710%27 width=%2729%27 height=%2727%27 rx=%276%27 fill=%27white%27/%3E%3Cpath d=%27M22 17h14v4h-5v11h-4V21h-5z%27 fill=%27%230b7a75%27/%3E%3Cpath d=%27M4 18h7M2 24h9M5 30h6%27 stroke=%27white%27 stroke-width=%272.4%27 stroke-linecap=%27round%27 fill=%27none%27/%3E%3C/svg%3E">
+<title>Typing trail</title>
+<meta name="description" content="A multi-page typing practice game for learning to type English on a computer keyboard. Fifteen levels from the home row to capitals, numbers and punctuation, rounds of 10, 25 or 50 fresh random words, live WPM and accuracy, and an on-screen keyboard. A tiny runner moves along the letters as you type. Earn coins and spend them in a shop on runner outfits. Pages for levels, shop, stats and help. Khmer and English labels.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+Khmer:wght@400;600&family=Inter:wght@400;600&display=swap">
+<style>
+/* Layout: top bar with page links and coin balance, then one narrow column per page. Practice page has a typing field where a tiny runner follows the current letter. */
+:root {
+  --bg: #eef2f4;
+  --surface: #ffffff;
+  --fg: #16232b;
+  --muted: #5d6e78;
+  --line: #d3dde2;
+  --accent: #0b7a75;
+  --accent-ink: #ffffff;
+  --good: #1f7a3d;
+  --bad: #c2362b;
+  --bad-bg: #fbe3e0;
+  --gold: #f2b705;
+  --gold-edge: #b88700;
+  --font-display: "Space Grotesk", "Noto Sans Khmer", system-ui, sans-serif;
+  --font-body: "Inter", "Noto Sans Khmer", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1a20; --surface: #17262e; --fg: #e5eef2; --muted: #93a7b1; --line: #2b3f49;
+    --accent: #3fc7bd; --accent-ink: #072320; --good: #5fd08a; --bad: #ff8277; --bad-bg: #4a2420;
+    --gold: #f6c62a; --gold-edge: #c99700;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1a20; --surface: #17262e; --fg: #e5eef2; --muted: #93a7b1; --line: #2b3f49;
+  --accent: #3fc7bd; --accent-ink: #072320; --good: #5fd08a; --bad: #ff8277; --bad-bg: #4a2420;
+  --gold: #f6c62a; --gold-edge: #c99700;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 14px; line-height: 1.5; margin: 0;
+  padding-left: max(12px, env(safe-area-inset-left, 0px));
+  padding-right: max(12px, env(safe-area-inset-right, 0px));
+  padding-block: 12px 24px;
+}
+a { color: inherit; }
+.wrap { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+h1, h2 { font-family: var(--font-display); margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+h1 { font-size: 1.4rem; }
+h2 { font-size: 1.3rem; }
+.sub { color: var(--muted); margin: 2px 0 0; font-size: 0.88rem; }
+.label { font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 600; margin-bottom: 4px; }
+.page { display: flex; flex-direction: column; gap: 14px; }
+
+/* top bar */
+.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.hdr-r { display: flex; align-items: center; gap: 8px; }
+.nav { display: flex; gap: 6px; overflow-x: auto; max-width: 100%; order: 3; flex: 1 1 100%; padding: 2px 2px 4px; }
+.nav a { display: flex; flex-direction: column; align-items: center; line-height: 1.25; text-decoration: none; padding: 6px 14px; min-width: 84px; border: 1px solid var(--line); background: var(--surface); border-radius: 10px; white-space: nowrap; font-weight: 600; font-size: 0.95rem; color: var(--fg); }
+.nav a:hover { border-color: var(--accent); }
+.nav a[aria-current="page"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.nav .en { display: block; font-weight: 400; font-size: 0.75rem; color: var(--muted); }
+.nav a[aria-current="page"] .en { color: var(--accent-ink); opacity: 0.85; }
+.soundbtn { display: inline-flex; align-items: center; gap: 6px; font: inherit; font-weight: 600; font-size: 0.9rem; background: var(--surface); color: var(--fg); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; cursor: pointer; }
+.soundbtn[aria-pressed="false"] { color: var(--muted); }
+.soundbtn svg { width: 16px; height: 16px; }
+.purse { display: inline-flex; align-items: center; gap: 6px; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; font-size: 0.9rem; font-family: var(--font-mono); font-weight: 600; font-variant-numeric: tabular-nums; }
+.purse.bump { animation: bump 0.4s; }
+@keyframes bump { 40% { transform: scale(1.12); } }
+.coin { display: inline-block; width: 1.05em; height: 1.05em; border-radius: 50%; background: var(--gold); border: 2px solid var(--gold-edge); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--gold) 55%, #fff); vertical-align: -0.17em; flex: none; }
+
+/* shared controls */
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--surface); }
+.seg button { font: inherit; font-size: 0.88rem; border: 0; background: transparent; color: var(--fg); padding: 5px 12px; cursor: pointer; font-variant-numeric: tabular-nums; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.btn { font: inherit; font-size: 0.88rem; font-weight: 600; border: 0; border-radius: 8px; padding: 5px 12px; cursor: pointer; background: var(--accent); color: var(--accent-ink); text-decoration: none; display: inline-block; }
+.btn.ghost { background: transparent; color: var(--fg); border: 1px solid var(--line); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn.small { padding: 4px 10px; font-size: 0.82rem; }
+button:focus-visible, a:focus-visible, .field:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.bar { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: flex-end; justify-content: space-between; }
+.picker { display: flex; align-items: center; gap: 6px; }
+.picker .now { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 5px 12px; min-width: 175px; line-height: 1.25; font-size: 0.88rem; }
+.picker .now b { font-family: var(--font-display); }
+.picker .now span { display: block; font-size: 0.74rem; color: var(--muted); }
+.picker .btn { padding: 6px 10px; }
+
+/* practice */
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; min-width: 0; }
+.stat .v { font-family: var(--font-mono); font-size: 1.2rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.stat .k { font-size: 0.72rem; color: var(--muted); }
+.field { --fs: clamp(1.1rem, 0.9rem + 0.5vw, 1.45rem); position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: calc(var(--fs) * 1.2) 20px 18px; cursor: text; min-height: 150px; }
+.field.focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); }
+.track { position: relative; }
+.text { font-family: var(--font-mono); font-size: var(--fs); line-height: 2.1; overflow-wrap: anywhere; }
+.word { display: inline-block; white-space: nowrap; }
+.ch { color: var(--muted); border-radius: 2px; }
+.ch.ok { color: var(--fg); }
+.ch.no { color: var(--bad); background: var(--bad-bg); }
+.ch.cur { box-shadow: inset 0 -2px 0 var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.hint { position: absolute; inset: 0; z-index: 3; display: flex; align-items: center; justify-content: center; text-align: center; padding: 12px; background: color-mix(in srgb, var(--surface) 88%, transparent); border-radius: 10px; color: var(--fg); font-weight: 600; font-size: 0.95rem; }
+.result { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; justify-content: space-between; border: 1px solid var(--accent); border-radius: 8px; padding: 10px 14px; background: var(--surface); }
+.result .msg { font-family: var(--font-display); font-weight: 700; font-size: 1rem; }
+.result .msg small { display: block; font-family: var(--font-body); font-weight: 400; color: var(--muted); font-size: 0.8rem; }
+.result .acts { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* runner */
+.runner { position: absolute; left: 0; top: 0; width: calc(var(--fs) * 0.95); height: calc(var(--fs) * 1.24); pointer-events: none; z-index: 2; transition: transform 0.12s linear; }
+.rbox { width: 100%; height: 100%; }
+.rbox svg, .prev svg { width: 100%; height: 100%; overflow: visible; display: block; transform-origin: 50% 90%; }
+.lg, .am { transform-box: view-box; }
+.lg { transform-origin: 19px 34px; }
+.am { transform-origin: 21px 23px; }
+.run .lg.a { animation: sw 0.26s ease-in-out infinite alternate; }
+.run .lg.b { animation: sw 0.26s ease-in-out infinite alternate-reverse; }
+.run .am.a { animation: sw 0.26s ease-in-out infinite alternate-reverse; }
+.run .am.b { animation: sw 0.26s ease-in-out infinite alternate; }
+.run .rbox { animation: bob 0.13s ease-in-out infinite alternate; }
+.runner.oops svg { animation: oops 0.28s; }
+.runner.win .rbox { animation: hop 0.4s ease-in-out infinite alternate; }
+@keyframes sw { from { transform: rotate(-45deg); } to { transform: rotate(45deg); } }
+@keyframes bob { from { transform: translateY(0); } to { transform: translateY(-2px); } }
+@keyframes hop { from { transform: translateY(0); } to { transform: translateY(-8px); } }
+@keyframes oops { 30% { transform: rotate(-20deg); } 65% { transform: rotate(14deg); } }
+
+/* keyboard */
+.kb { padding: 6px 0 8px; --kh: clamp(30px, 3.2vw, 42px); max-width: 780px; margin: 0 auto; width: 100%; }
+.kbi { display: flex; flex-direction: column; gap: 5px; width: 100%; }
+.row { display: flex; gap: 5px; width: 100%; }
+.key { flex: 1 1 0; min-width: 0; height: var(--kh); display: grid; place-items: center; font-family: var(--font-mono); font-size: calc(var(--kh) * 0.4); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; color: var(--fg); box-shadow: 0 2px 0 var(--line); }
+.key.home { border-bottom: 3px solid var(--muted); }
+.key.dec { color: var(--muted); font-size: calc(var(--kh) * 0.26); background: color-mix(in srgb, var(--surface) 55%, var(--bg)); }
+.sp { flex: 4.375 1 0; }
+.key.space { color: var(--muted); font-size: calc(var(--kh) * 0.3); }
+.key.next { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+.key.press { border-color: var(--accent); animation: kjump 0.2s ease-out; }
+@keyframes kjump { 0% { transform: translateY(0) scale(1); } 40% { transform: translateY(-6px) scale(1.1); box-shadow: 0 8px 10px -4px rgba(0,0,0,.28); } 100% { transform: translateY(0) scale(1); } }
+@keyframes kshake { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+.key.badp { background: var(--bad-bg); border-color: var(--bad); animation: kshake 0.2s; }
+.foot { color: var(--muted); font-size: 0.78rem; margin: 0; text-align: center; }
+
+/* levels */
+.lvls { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+.lvl { display: flex; gap: 10px; align-items: center; text-align: left; font: inherit; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px; cursor: pointer; min-width: 0; }
+.lvl:hover:not(:disabled) { border-color: var(--accent); }
+.lvl[aria-current="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.lvl:disabled { cursor: not-allowed; opacity: 0.55; }
+.lvl .n { width: 32px; height: 32px; flex: none; display: grid; place-items: center; border-radius: 50%; border: 2px solid var(--line); font-family: var(--font-mono); font-weight: 600; font-size: 0.85rem; }
+.lvl.done .n { background: var(--good); border-color: var(--good); color: var(--bg); }
+.lvl .t { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.lvl .t b { font-family: var(--font-display); font-size: 0.95rem; }
+.lvl .t span { font-size: 0.78rem; color: var(--muted); }
+.lvl .t small { font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lvl .r { font-size: 0.74rem; color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; flex: none; }
+
+/* shop */
+.skins { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 10px; }
+.skin { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; display: flex; flex-direction: column; overflow: hidden; }
+.skin.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.prev { height: 96px; display: grid; place-items: center; background: var(--bg); border-bottom: 1px solid var(--line); }
+.prev .rbox { width: 52px; height: 68px; }
+.skin .info { padding: 10px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.skin .info b { font-family: var(--font-display); display: block; font-size: 0.92rem; }
+.skin .info span { color: var(--muted); font-size: 0.78rem; }
+.skin .price { display: flex; align-items: center; gap: 5px; font-family: var(--font-mono); font-weight: 600; font-size: 0.85rem; }
+.skin .info .btn { margin-top: auto; text-align: center; }
+.bigpurse { font-family: var(--font-mono); font-size: 1.2rem; font-weight: 600; display: inline-flex; gap: 6px; align-items: center; }
+
+/* stats */
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 8px; }
+.bars { display: flex; flex-direction: column; gap: 5px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
+.brow { display: grid; grid-template-columns: 140px 1fr 60px; gap: 8px; align-items: center; font-size: 0.82rem; }
+.brow .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.brow .tr { height: 8px; background: var(--bg); border-radius: 4px; overflow: hidden; }
+.brow .fl { height: 100%; background: var(--accent); border-radius: 4px; }
+.brow .vl { text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.tbl { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: 0.85rem; }
+th, td { text-align: left; padding: 6px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { font-size: 0.7rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+tr:last-child td { border-bottom: 0; }
+.empty { color: var(--muted); padding: 12px; }
+
+/* help */
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+.card h3 { font-family: var(--font-display); margin: 0 0 6px; font-size: 0.98rem; }
+.card p, .card li { margin: 3px 0; font-size: 0.88rem; }
+.card ul { padding-left: 18px; margin: 4px 0; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
+.acct { display: flex; flex-direction: column; gap: 8px; }
+.acct input, .acct textarea { font: inherit; font-family: var(--font-mono); font-size: 0.85rem; background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; width: 100%; resize: vertical; }
+.acct input { font-family: var(--font-body); font-size: 0.92rem; }
+.acct .acts { display: flex; gap: 8px; flex-wrap: wrap; }
+.saved { margin: 0; font-weight: 600; color: var(--good); font-size: 0.85rem; }
+.saved.warn { color: var(--bad); }
+kbd { font-family: var(--font-mono); background: var(--bg); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; font-size: 0.82em; }
+
+.toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 20px); background: var(--fg); color: var(--bg); padding: 8px 16px; border-radius: 8px; opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; z-index: 20; max-width: calc(100% - 24px); font-size: 0.88rem; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+@media (max-width: 620px) {
+  h2 { font-size: 1.15rem; }
+  .nav a { min-width: 72px; padding: 6px 10px; font-size: 0.85rem; }
+  .bn b { font-size: 1.15rem; }
+  .logo { width: 34px; height: 34px; }
+  .stats { grid-template-columns: repeat(2, 1fr); }
+
+  .field { --fs: 1.05rem; padding: 26px 12px 14px; min-height: 130px; }
+  .kb { --kh: clamp(26px, 7.2vw, 34px); }
+  .row, .kbi { gap: 3px; }
+  .brow { grid-template-columns: 92px 1fr 52px; }
+  .picker .now { min-width: 0; flex: 1; }
+  .picker { width: 100%; }
+}
+@media (min-width: 900px) {
+  body { padding-left: max(24px, env(safe-area-inset-left, 0px)); padding-right: max(24px, env(safe-area-inset-right, 0px)); }
+}
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--fg); }
+.logo { width: 40px; height: 40px; flex: none; }
+.lg-bg { fill: var(--accent); }
+.lg-line { stroke: var(--accent-ink); stroke-width: 2.4; stroke-linecap: round; fill: none; }
+.lg-cap { fill: var(--accent-ink); }
+.lg-t { fill: var(--accent); }
+.bn b { display: block; font-family: var(--font-display); font-size: 1.35rem; line-height: 1.1; letter-spacing: -0.01em; }
+.bn small { color: var(--muted); font-size: 0.78rem; }
+.filters { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; justify-content: space-between; }
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+  .run .lg, .run .am, .run .rbox, .runner.win .rbox, .runner.oops svg, .key.press, .key.badp { animation: none !important; }
+}
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="#practice" aria-label="Typing trail">
+      <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect class="lg-bg" width="48" height="48" rx="12"/><path class="lg-line" d="M4 18h7M2 24h9M5 30h6"/><rect class="lg-cap" x="14" y="10" width="29" height="27" rx="6"/><path class="lg-t" d="M22 17h14v4h-5v11h-4V21h-5z"/></svg>
+      <span class="bn"><b>Typing trail</b><small>ហាត់វាយអក្សរ · Typing game</small></span>
+    </a>
+    <div class="hdr-r">
+      <button class="soundbtn" id="soundBtn" aria-pressed="true" title="Sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="sndWave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><span id="soundTxt">សំឡេង · Sound</span></button>
+      <div class="purse" id="purse" title="Coins"><span class="coin"></span><span id="coins">0</span></div>
+    </div>
+    <nav class="nav" id="nav" aria-label="Pages">
+      <a href="#practice" data-p="practice">ហាត់វាយ<span class="en">Practice</span></a>
+      <a href="#levels" data-p="levels">កម្រិត<span class="en">Levels</span></a>
+      <a href="#shop" data-p="shop">ហាង<span class="en">Shop</span></a>
+      <a href="#stats" data-p="stats">ស្ថិតិ<span class="en">Stats</span></a>
+      <a href="#help" data-p="help">ជំនួយ<span class="en">Help</span></a>
+    </nav>
+  </header>
+
+  <!-- PRACTICE -->
+  <main class="page" data-page="practice">
+    <section class="bar">
+      <div>
+        <div class="label">កម្រិត · Level</div>
+        <div class="picker">
+          <button class="btn ghost" id="lvPrev" aria-label="Previous level">&#9664;</button>
+          <div class="now" id="lvNow"></div>
+          <button class="btn ghost" id="lvNext" aria-label="Next level">&#9654;</button>
+        </div>
+      </div>
+      <div>
+        <div class="label">ចំនួនពាក្យ · Words</div>
+        <div class="seg" id="counts" role="group" aria-label="Word count">
+          <button data-n="10" aria-pressed="false">10 តិច</button>
+          <button data-n="25" aria-pressed="true">25</button>
+          <button data-n="50" aria-pressed="false">50 ច្រើន</button>
+        </div>
+      </div>
+      <button class="btn ghost" id="fresh">ពាក្យថ្មី · New words (Esc)</button>
+    </section>
+
+    <section class="stats">
+      <div class="stat"><div class="v" id="sWpm">0</div><div class="k">WPM · ល្បឿន</div></div>
+      <div class="stat"><div class="v" id="sAcc">100%</div><div class="k">ភាពត្រឹមត្រូវ · Accuracy</div></div>
+      <div class="stat"><div class="v" id="sTime">0.0s</div><div class="k">ពេលវេលា · Time</div></div>
+      <div class="stat"><div class="v" id="sProg">0/0</div><div class="k">ពាក្យ · Words</div></div>
+    </section>
+
+    <section class="field" id="field" tabindex="0" aria-label="Typing area">
+      <div class="track" id="track">
+        <div class="text" id="text"></div>
+        <div class="runner run" id="runner"><div class="rbox" id="runnerBox"></div></div>
+      </div>
+      <div class="hint" id="hint">ចុចទីនេះ រួចចាប់ផ្ដើមវាយ<br>Click here, then start typing</div>
+    </section>
+
+    <section class="result" id="result" hidden>
+      <div class="msg" id="rMsg"></div>
+      <div class="acts">
+        <button class="btn ghost" id="again">ម្ដងទៀត · Try again</button>
+        <button class="btn" id="next">កម្រិតបន្ទាប់ · Next level</button>
+      </div>
+    </section>
+
+    <section class="kb" aria-hidden="true"><div class="kbi" id="kb"></div></section>
+    <p class="foot">ប្រើម្រាមដៃត្រូវតាមជួរ ហើយកុំមើលក្តារចុច។ ត្រឹមត្រូវ 90% ឡើងទៅ ទទួលបានរង្វាន់ coin បន្ថែម។</p>
+  </main>
+
+  <!-- LEVELS -->
+  <main class="page" data-page="levels" hidden>
+    <div>
+      <h2>កម្រិតទាំង 15 · 15 Levels</h2>
+      <p class="sub">ជ្រើសកម្រិតណាក៏បានតាមចិត្ត។ កម្រិតដែលអ្នកធ្លាប់ជាប់ មានសញ្ញា ✓។</p>
+    </div>
+    <div class="lvls" id="lvlGrid"></div>
+  </main>
+
+  <!-- SHOP -->
+  <main class="page" data-page="shop" hidden>
+    <div class="bar">
+      <div>
+        <h2>ហាងសម្លៀកបំពាក់ · Shop</h2>
+        <p class="sub">ប្រើ coin ទិញសម្លៀកបំពាក់ថ្មី 50 ប្រភេទ ឱ្យមនុស្សតូចដែលរត់តាមអក្សរ។</p>
+      </div>
+      <div class="bigpurse"><span class="coin"></span><span id="shopCoins">0</span></div>
+    </div>
+    <div class="filters">
+      <div class="seg" id="shopFilter" role="group" aria-label="Filter">
+        <button data-f="all" aria-pressed="true">ទាំងអស់ · All</button>
+        <button data-f="owned" aria-pressed="false">ទិញរួច · Owned</button>
+        <button data-f="buy" aria-pressed="false">ទិញបាន · Can buy</button>
+      </div>
+      <p class="sub" id="shopCount"></p>
+    </div>
+    <div class="skins" id="skins"></div>
+  </main>
+
+  <!-- STATS -->
+  <main class="page" data-page="stats" hidden>
+    <div>
+      <h2>ស្ថិតិរបស់អ្នក · Your stats</h2>
+      <p class="sub">ទិន្នន័យរក្សាទុកក្នុងកម្មវិធីរុករកនេះ។</p>
+    </div>
+    <div class="tiles" id="tiles"></div>
+    <div>
+      <div class="label">WPM ល្អបំផុតតាមកម្រិត · Best WPM per level</div>
+      <div class="bars" id="bars"></div>
+    </div>
+    <div>
+      <div class="label">វគ្គថ្មីៗ · Recent rounds</div>
+      <div class="tbl" id="hist"></div>
+    </div>
+    <div class="card acct">
+      <h3>គណនីអ្នកលេង · Player account</h3>
+      <div>
+        <label class="label" for="pname">ឈ្មោះ · Name</label>
+        <input id="pname" type="text" maxlength="24" placeholder="ឈ្មោះរបស់អ្នក · Your name" autocomplete="off">
+      </div>
+      <p class="saved" id="savedMsg"></p>
+      <p class="sub">ទិន្នន័យ (coin សម្លៀកបំពាក់ ពិន្ទុ) រក្សាទុកក្នុងកុំព្យូទ័រនេះដោយស្វ័យប្រវត្តិ។ ចម្លងកូដខាងក្រោម ទុកបម្រុង ឬយកទៅកុំព្យូទ័រផ្សេង។</p>
+      <textarea id="codeOut" rows="3" readonly aria-label="Save code"></textarea>
+      <div class="acts"><button class="btn small" id="copyCode">ចម្លងកូដ · Copy code</button></div>
+      <label class="label" for="codeIn">នាំចូលកូដ · Import code</label>
+      <textarea id="codeIn" rows="3" placeholder="ដាក់កូដនៅទីនេះ · Paste code here"></textarea>
+      <div class="acts"><button class="btn ghost small" id="importBtn">នាំចូល · Import</button></div>
+      <p class="sub" id="importMsg"></p>
+    </div>
+    <div>
+      <button class="btn ghost small" id="reset">លុបទិន្នន័យទាំងអស់ · Reset progress</button>
+    </div>
+  </main>
+
+  <!-- HELP -->
+  <main class="page" data-page="help" hidden>
+    <div>
+      <h2>ជំនួយ · Help</h2>
+      <p class="sub">របៀបលេង របៀបបានរង្វាន់ និងរបៀបដាក់ម្រាមដៃ។</p>
+    </div>
+    <div class="two">
+      <div class="card">
+        <h3>របៀបលេង · How to play</h3>
+        <ul>
+          <li>ជ្រើសកម្រិត និងចំនួនពាក្យ រួចវាយតាមអក្សរដែលបង្ហាញ។</li>
+          <li>មនុស្សតូចរត់តាមអក្សរដែលអ្នកកំពុងវាយ។ វាដួលបន្តិចពេលអ្នកវាយខុស។</li>
+          <li><kbd>Backspace</kbd> លុបអក្សរ។ <kbd>Esc</kbd> ចាប់ផ្ដើមវគ្គថ្មីជាមួយពាក្យថ្មី។</li>
+          <li>អក្សរធំត្រូវប្រើ <kbd>Shift</kbd> ហើយត្រូវបិទ Caps Lock។</li>
+          <li>ទិន្នន័យរក្សាទុកស្វ័យប្រវត្តិក្នុងកុំព្យូទ័រនេះ។ មើលទំព័រស្ថិតិ ដើម្បីចម្លងកូដសម្រាប់ទុកបម្រុង។</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Coin · របៀបបាន coin</h3>
+        <ul>
+          <li>ចាប់ផ្ដើមលេង មាន 500 coin ស្រាប់។</li>
+          <li>រាល់វគ្គ៖ ប្រហែលចំនួនពាក្យ × ភាពត្រឹមត្រូវ។</li>
+          <li>ជាប់កម្រិត (90%+)៖ រង្វាន់បន្ថែមស្មើ 5 + លេខកម្រិត។</li>
+          <li>ជាប់កម្រិតលើកដំបូង៖ រង្វាន់ 25 coin។</li>
+          <li>យក coin ទៅទិញសម្លៀកបំពាក់នៅទំព័រ Shop។</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>ដាក់ម្រាមដៃ · Finger placement</h3>
+        <ul>
+          <li>ដៃឆ្វេង៖ <kbd>a</kbd> ម្រាមកូន, <kbd>s</kbd> ម្រាមនាង, <kbd>d</kbd> ម្រាមកណ្ដាល, <kbd>f</kbd> ម្រាមចង្អុល</li>
+          <li>ដៃស្ដាំ៖ <kbd>j</kbd> ម្រាមចង្អុល, <kbd>k</kbd> ម្រាមកណ្ដាល, <kbd>l</kbd> ម្រាមនាង, <kbd>;</kbd> ម្រាមកូន</li>
+          <li>មេដៃទាំងពីរ៖ <kbd>Space</kbd></li>
+          <li>គ្រាប់ <kbd>f</kbd> និង <kbd>j</kbd> មានស្នាមឆ្នូតតូច ជួយឱ្យរកឃើញដោយមិនមើល។</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>គន្លឹះ · Tips</h3>
+        <ul>
+          <li>វាយឱ្យត្រូវមុន ចាំលឿនក្រោយ។</li>
+          <li>ហាត់ 10 នាទីរាល់ថ្ងៃ ល្អជាងហាត់យូរម្ដង។</li>
+          <li>អង្គុយត្រង់ ដៃសម្រាក មិនត្រូវតឹង។</li>
+        </ul>
+      </div>
+    </div>
+  </main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  /* ---------- data ---------- */
+  var LEVELS = [
+    { id: "l1", name: "Home row", km: "ជួរកណ្ដាល", desc: "a s d f j k l ;",
+      words: "fff jjj ddd kkk sss lll aaa asdf jkl; fj dk sl a; ask asks sad fad fads flask salad alas dad dads fall falls all lad lads lass ads add adds sass" },
+    { id: "l2", name: "Home row + G H", km: "ជួរកណ្ដាល បន្ថែម G H", desc: "a s d f g h j k l ;",
+      words: "ghgh fgfg jhjh gas has hall flag shall dash half lag glad glass had hash gash shag sash lash slash flash gal sag hag gaff haha" },
+    { id: "l3", name: "Top row I", km: "ជួរលើ (១)", desc: "e r t y u i o p",
+      words: "the tree three there write pretty power tower her yet type pure ripe tie toe use story store tour trip role rode ride rise side site sort spot step stir pie pit pot put rip rot rope roof root daily digital outer" },
+    { id: "l4", name: "Top row II", km: "ជួរលើ (២)", desc: "q w e r t y u i o p",
+      words: "quiet queue quote equip quit quirk pour wire wrote tower twirl proper weird quarter where weep wipe tried pretty rewrite powder worry lawyer pupil quality property typewriter whole equal" },
+    { id: "l5", name: "Bottom row", km: "ជួរក្រោម", desc: "z x c v b n m",
+      words: "zinc vex convex comb calm mix box cabin bunch number brave name mom zoom exam vein cozy banana maze zebra bonbon bacon cabbage nine combo move vim cube vine nice mice zone buzz many money moon baby mine" },
+    { id: "l6", name: "Short words", km: "ពាក្យខ្លី", desc: "cat dog sun map",
+      words: "cat dog sun map pen cup bag red box fan hat jam key leg net owl pig rug sky van web yes zip bird book cake door fish gift hand jump king lamp moon nest park rain sand tree wind" },
+    { id: "l7", name: "Common words", km: "ពាក្យទូទៅ", desc: "the and with ...",
+      words: "the be to of and in that have it for not on with he as you do at this but his by from they we say her she or an will my one all would there their what so up out if about who get which go me when make can like time no just him know take people into year your good some could them see other than then now look only come its over think also back after use two how our work first well way even new want because any these give day most us" },
+    { id: "l8", name: "Double letters", km: "អក្សរស្ទួន", desc: "book coffee happy",
+      words: "letter book apple coffee happy summer little follow school sleep green street bottle butter ladder yellow tomorrow rabbit balloon cookie village grass moon kitten dessert poodle hello pizza button missing assist carry" },
+    { id: "l9", name: "Long words", km: "ពាក្យវែង", desc: "keyboard practice",
+      words: "keyboard practice computer language exercise adventure knowledge beautiful important together mountain question children remember wonderful different everything challenge education community telephone chocolate dictionary elephant understand experience celebrate imagine strength" },
+    { id: "l10", name: "Numbers", km: "លេខ", desc: "1 2 3 4 5 6 7 8 9 0",
+      words: "2026 1450 38 907 5521 64 12 3003 718 90 4096 250 81 6 77 1999 305 48 2200 19 10 20 30 456 789 1234 5678 9021" },
+    { id: "l11", name: "Easy sentences", km: "ប្រយោគងាយ", desc: "full lines",
+      sentences: [
+        "the quick brown fox jumps over the lazy dog.",
+        "practice a little every day and you will get faster.",
+        "keep your eyes on the screen and your fingers on the home row.",
+        "i like to learn new things with my friends at school.",
+        "the sun is warm and the river is calm this morning.",
+        "typing well is a useful skill for work and for study.",
+        "we cook rice and fish for dinner when the family comes home.",
+        "a good habit is built one small step at a time.",
+        "please close the door and turn off the light when you leave.",
+        "slow and correct is better than fast and full of mistakes."
+      ] },
+    { id: "l12", name: "Punctuation", km: "សញ្ញាវណ្ណយុត្តិ", desc: ", . ; ' /",
+      words: "yes, no. don't it's can't well; okay, fine. we'll i'm she's they're that's isn't wait, stop. go, here; there. you've let's one, two. see/hear and/or yes/no don't, it's. well, fine; okay." },
+    { id: "l13", name: "Capital letters", km: "អក្សរធំ (Shift)", desc: "Cambodia Phnom Penh",
+      words: "Cambodia Phnom Penh Siem Reap Angkor Mekong Battambang Kampot Kep Sihanoukville Monday Tuesday Friday January June December Sunday Mara Dara Sokha Vanna Tom Anna Paris London Tokyo Asia Europe English Khmer" },
+    { id: "l14", name: "Mixed text", km: "អត្ថបទលាយ", desc: "Capitals 123 ! ? :",
+      sentences: [
+        "Today is Sunday, 20 December.",
+        "I have 3 books and 12 pens.",
+        "Can you come at 9:30 tomorrow?",
+        "Phnom Penh has over 2 million people.",
+        "Wow! That was 45 words in 1 minute.",
+        "My room number ends with 4072.",
+        "The bus leaves at 7:15, don't be late!",
+        "Dara scored 98 on the test.",
+        "Is it 2026 already?",
+        "We need 4 eggs, 2 cups of rice, and 1 fish."
+      ] },
+    { id: "l15", name: "Master run", km: "អ្នកជំនាញ", desc: "everything together",
+      sentences: [
+        "Typing is a skill that grows with practice, patience, and focus.",
+        "Don't rush: accuracy first, speed second, and soon both will come.",
+        "In 2026, Mara typed 60 words per minute without looking at the keys!",
+        "Which finger do you use for the letter F? The left index finger.",
+        "Angkor Wat, built in the 12th century, is the largest religious monument in the world.",
+        "Keep your wrists relaxed, sit up straight, and breathe.",
+        "Quick brown foxes jump over lazy dogs; zebras vex quiz judges."
+      ] }
+  ];
+
+  function S(id, name, km, price, shirt, pants, o) { var r = { id: id, name: name, km: km, price: price, shirt: shirt, pants: pants }; for (var k in o) r[k] = o[k]; return r; }
+  var SKINS = [
+    S("starter", "Starter", "អ្នករត់ថ្មី", 0, "#2b7de9", "#33415c", {}),
+    S("sunny", "Sunny cap", "មួកព្រះអាទិត្យ", 15, "#f5b700", "#3d405b", { hat: "cap", hc: "#e4572e" }),
+    S("sprint", "Red sprinter", "អ្នករត់លឿន", 15, "#d62839", "#222222", { hat: "band", hc: "#ffffff" }),
+    S("scout", "Green scout", "ស្កោតបៃតង", 20, "#2e9e5b", "#6b4f2a", { hat: "cap", hc: "#1b6b3a" }),
+    S("pinkpop", "Pink pop", "ផ្កាឈូក", 20, "#ec407a", "#455a64", { hair: "#5d2a42" }),
+    S("foxy", "Orange fox", "កញ្ជ្រោង", 20, "#fb8c00", "#5d4037", { hat: "cat", hc: "#fb8c00" }),
+    S("violet", "Violet beanie", "មួកស្វាយ", 20, "#8e24aa", "#37474f", { hat: "beanie", hc: "#ba68c8", h2: "#fff" }),
+    S("teal", "Teal DJ", "ឌីជេ", 25, "#00897b", "#263238", { hat: "phones", hc: "#263238" }),
+    S("sailor", "Sailor", "នាវិក", 25, "#fafafa", "#1e3a5f", { hat: "cap", hc: "#1e3a5f", stripe: "#1e88e5" }),
+    S("cool", "Cool shades", "វ៉ែនតាខ្មៅ", 25, "#7b2cbf", "#222222", { hat: "shades" }),
+    S("lemon", "Lemon straw", "មួកចំបើង", 25, "#ffee58", "#6d4c41", { hat: "straw", hc: "#e53935" }),
+    S("mint", "Mint reader", "អ្នកអាន", 25, "#80cbc4", "#455a64", { hat: "glasses" }),
+    S("choco", "Choco beanie", "សូកូឡា", 30, "#6d4c41", "#3e2723", { hat: "beanie", hc: "#8d6e63", h2: "#d7ccc8", skin: "#c68642", hair: "#1b1b1b" }),
+    S("cherry", "Cherry band", "ឆឺរី", 30, "#c62828", "#263238", { hat: "band", hc: "#ffeb3b", skin: "#8d5524", hair: "#111111" }),
+    S("cadet", "Navy cadet", "សិស្សទាហាន", 30, "#0d47a1", "#212121", { hat: "cap", hc: "#0d47a1", stripe: "#ffffff" }),
+    S("krama", "Krama runner", "អ្នករត់ក្រមា", 40, "#eceff1", "#1b3a6b", { scarf: true }),
+    S("bunny", "Bunny hop", "ទន្សាយលោត", 40, "#f8bbd0", "#ad1457", { hat: "bunny", hc: "#f8bbd0" }),
+    S("kitty", "Grey kitty", "ឆ្មាប្រផេះ", 45, "#90a4ae", "#455a64", { hat: "cat", hc: "#90a4ae" }),
+    S("builder", "Builder", "ជាងសាងសង់", 45, "#ff7043", "#37474f", { hat: "hard", stripe: "#ffeb3b" }),
+    S("chef", "Chef", "មេចុងភៅ", 50, "#ffffff", "#424242", { hat: "chef" }),
+    S("cowboy", "Cowboy", "គោបាល", 50, "#c62828", "#1565c0", { hat: "cowboy", hc: "#8d6e63" }),
+    S("pirate", "Pirate", "ចោរសមុទ្រ", 55, "#fafafa", "#3e2723", { hat: "pirate", hc: "#c62828", stripe: "#212121" }),
+    S("santa", "Santa", "ជីតាណូអែល", 55, "#d62839", "#b71c1c", { hat: "santa" }),
+    S("fan", "Music fan", "អ្នកស្រលាញ់តន្ត្រី", 60, "#7b1fa2", "#311b92", { hat: "phones", hc: "#ff4081" }),
+    S("garden", "Gardener", "អ្នកធ្វើសួន", 60, "#66bb6a", "#6d4c41", { hat: "flower", skin: "#e0ac69" }),
+    S("ninja", "Night ninja", "និញ៉ាយប់", 70, "#1d1d1f", "#1d1d1f", { hat: "ninja", hc: "#d62839" }),
+    S("wizard", "Wizard", "អ្នកធ្វើមន្ត", 70, "#4527a0", "#311b92", { hat: "wizard", hc: "#5e35b1", cape: "#4527a0" }),
+    S("hero", "Super hero", "វីរបុរស", 75, "#1565c0", "#c62828", { hat: "mask", hc: "#c62828", cape: "#c62828" }),
+    S("tophat", "Top hat", "មួកខ្ពស់", 80, "#263238", "#263238", { hat: "top", hc: "#c62828", emblem: "#c62828" }),
+    S("angel", "Angel", "ទេវតា", 80, "#ffffff", "#e3f2fd", { hat: "halo", hair: "#ffd54f" }),
+    S("star", "Gold star", "ផ្កាយមាស", 90, "#fbc02d", "#6a1b9a", { hat: "cap", hc: "#fbc02d", emblem: "#ffffff" }),
+    S("icemage", "Ice mage", "មន្តទឹកកក", 95, "#00838f", "#006064", { hat: "wizard", hc: "#00acc1" }),
+    S("ranger", "Forest ranger", "អ្នកល្បាតព្រៃ", 100, "#33691e", "#4e342e", { hat: "cap", hc: "#33691e", cape: "#558b2f" }),
+    S("racer", "Racer", "អ្នកប្រណាំង", 100, "#212121", "#212121", { hat: "band", hc: "#ff1744", stripe: "#ff1744" }),
+    S("samurai", "Samurai", "សាមូរ៉ៃ", 110, "#b71c1c", "#212121", { hat: "band", hc: "#ffffff", hair: "#111111" }),
+    S("angkor", "Angkor warrior", "អ្នកចម្បាំងអង្គរ", 110, "#bf360c", "#3e2723", { hat: "band", hc: "#ffd54f", emblem: "#ffd54f", skin: "#c68642" }),
+    S("robot", "Robo runner", "រ៉ូបូត", 120, "#78909c", "#546e7a", { hat: "robot" }),
+    S("astro", "Astronaut", "អវកាសយានិក", 120, "#f5f5f5", "#cfd8dc", { hat: "helmet" }),
+    S("cyber", "Cyber runner", "អ្នករត់ស៊ីប៊រ", 120, "#311b92", "#212121", { hat: "shades", stripe: "#00e5ff" }),
+    S("disco", "Disco king", "ឌីស្កូ", 120, "#ab47bc", "#1a237e", { hat: "top", hc: "#ffee58", stripe: "#ffee58" }),
+    S("snow", "Snow day", "ថ្ងៃព្រិល", 130, "#1976d2", "#37474f", { hat: "beanie", hc: "#e3f2fd", h2: "#ffffff", scarf: true, sc: "#e53935" }),
+    S("lava", "Lava", "ភ្នំភ្លើង", 130, "#ff5722", "#212121", { hat: "band", hc: "#ffeb3b", stripe: "#ffeb3b" }),
+    S("diver", "Deep diver", "អ្នកមុជទឹក", 130, "#006064", "#004d40", { hat: "helmet" }),
+    S("zebra", "Zebra", "សេះបង្កង់", 140, "#ffffff", "#111111", { hat: "cat", hc: "#111111", stripe: "#111111" }),
+    S("tiger", "Tiger", "ខ្លា", 140, "#ff9800", "#3e2723", { hat: "cat", hc: "#ff9800", stripe: "#3e2723" }),
+    S("royal", "Royal runner", "ស្ដេចរត់", 180, "#6a1b9a", "#4a148c", { hat: "crown", cape: "#b71c1c" }),
+    S("goldbot", "Gold robot", "រ៉ូបូតមាស", 200, "#fbc02d", "#f9a825", { hat: "robot", hc: "#ffd54f" }),
+    S("phantom", "Phantom", "ស្រមោល", 220, "#111111", "#111111", { hat: "ninja", hc: "#7e57c2", cape: "#212121" }),
+    S("galaxy", "Galaxy", "កាឡាក់ស៊ី", 230, "#1a237e", "#311b92", { hat: "helmet", stripe: "#e040fb", cape: "#4a148c" }),
+    S("dragon", "Dragon king", "ស្ដេចនាគ", 250, "#c62828", "#212121", { hat: "crown", cape: "#b71c1c", stripe: "#ffd54f", emblem: "#ffd54f" })
+  ];
+
+  var ROWS = ["1234567890-", "qwertyuiop", "asdfghjkl;'", "zxcvbnm,./"];
+  var HOME = "asdfjkl;";
+  var LEFT = "qwertasdfgzxcvb12345";
+  var SHIFTMAP = { "!": "1", "?": "/", ":": ";", "_": "-" };
+
+  /* ---------- save ---------- */
+  function DEFAULTS() { return { coins: 500, welcome: true, name: "", sound: true, earned: 0, owned: { starter: true }, equipped: "starter", best: {}, passed: {}, rounds: 0, words: 0, accSum: 0, history: [], level: 0, count: 25, savedAt: 0 }; }
+  var save = DEFAULTS(), storageOK = true;
+  function readKey(k) { try { var r = localStorage.getItem(k); return r ? JSON.parse(r) : null; } catch (e) { return null; } }
+  var loaded = readKey("typingTrail2") || readKey("typingTrail2_bak");
+  if (loaded && typeof loaded === "object") {
+    for (var kk in loaded) save[kk] = loaded[kk];
+    if (!loaded.welcome) save.coins = (Number(loaded.coins) || 0) + 500;
+  }
+  save.welcome = true; save.owned = save.owned || {}; save.owned.starter = true;
+  function persist() {
+    save.savedAt = Date.now();
+    var str = JSON.stringify(save);
+    try { localStorage.setItem("typingTrail2", str); localStorage.setItem("typingTrail2_bak", str); storageOK = true; } catch (e) { storageOK = false; }
+  }
+  persist();
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+
+  var $ = function (id) { return document.getElementById(id); };
+  var state = { level: 0, count: 25, text: "", chars: [], words: [], els: [], idx: 0, started: false, t0: 0, keys: 0, good: 0, done: false, timer: null };
+  var keyMap = {};
+  var curPage = "practice";
+  var idleT = null, oopsT = null, toastT = null;
+
+  function unlocked(i) { return true; }
+  state.level = Math.min(save.level || 0, LEVELS.length - 1);
+  if (!unlocked(state.level)) state.level = 0;
+  state.count = [10, 25, 50].indexOf(save.count) > -1 ? save.count : 25;
+
+  function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+  function skinById(id) { for (var i = 0; i < SKINS.length; i++) if (SKINS[i].id === id) return SKINS[i]; return SKINS[0]; }
+
+  /* ---------- runner drawing ---------- */
+  function runnerSVG(sk) {
+    var skin = sk.skin || "#f1c27d", hair = sk.hair || "#3b2a20", shoe = "#1f1f1f", s = "";
+    var shirt = sk.shirt, pants = sk.pants, hc = sk.hc || "#888888", h2 = sk.h2 || "#ffffff", hat = sk.hat;
+    if (sk.cape) s += '<path d="M20 22 L4 41 L9 46 L19 37 Z" fill="' + sk.cape + '"/>';
+    function leg(c, dim) {
+      return '<g class="lg ' + c + '"' + (dim ? ' style="filter:brightness(.8)"' : "") + '><line x1="19" y1="34" x2="19" y2="46" stroke="' + pants + '" stroke-width="5" stroke-linecap="round"/><line x1="19" y1="48" x2="24.5" y2="48" stroke="' + shoe + '" stroke-width="3.2" stroke-linecap="round"/></g>';
+    }
+    function arm(c, dim) {
+      return '<g class="am ' + c + '"' + (dim ? ' style="filter:brightness(.8)"' : "") + '><line x1="21" y1="23" x2="21" y2="29" stroke="' + shirt + '" stroke-width="4.6" stroke-linecap="round"/><line x1="21" y1="29" x2="21" y2="34" stroke="' + skin + '" stroke-width="3.6" stroke-linecap="round"/></g>';
+    }
+    s += leg("b", true) + arm("b", true);
+    s += '<line x1="21" y1="21" x2="19" y2="34" stroke="' + shirt + '" stroke-width="7.5" stroke-linecap="round"/>';
+    if (sk.stripe) s += '<g stroke="' + sk.stripe + '" stroke-width="1.5"><line x1="17.2" y1="24.5" x2="23.8" y2="24.5"/><line x1="16.8" y1="28" x2="23.2" y2="28"/><line x1="16.4" y1="31.5" x2="22.8" y2="31.5"/></g>';
+    if (sk.emblem) s += '<circle cx="20.4" cy="27" r="1.8" fill="' + sk.emblem + '"/>';
+    s += leg("a", false);
+    if (sk.scarf) {
+      var sc = sk.sc || "#c62828";
+      s += '<path d="M17 21 L8 24.5 L10.5 28 L17 24.5 Z" fill="' + sc + '"/><rect x="9.5" y="25" width="1.7" height="1.7" fill="#fff"/><rect x="17" y="19.5" width="9" height="4" rx="1.8" fill="' + sc + '"/><rect x="19" y="20.3" width="1.6" height="1.6" fill="#fff"/><rect x="22.4" y="20.3" width="1.6" height="1.6" fill="#fff"/><rect x="20.7" y="21.9" width="1.6" height="1.6" fill="#fff"/>';
+    }
+    if (hat === "robot") {
+      s += '<line x1="22" y1="6" x2="22" y2="2.5" stroke="#455a64" stroke-width="1.2"/><circle cx="22" cy="2" r="1.6" fill="#ff5252"/><rect x="15" y="6" width="14" height="13" rx="2.5" fill="' + (sk.hc || "#b0bec5") + '" stroke="#455a64" stroke-width="1"/><circle cx="19.2" cy="12" r="1.9" fill="#ff5252"/><circle cx="25.2" cy="12" r="1.9" fill="#ff5252"/><rect x="18" y="15.5" width="8" height="1.5" fill="#455a64"/>';
+    } else {
+      s += '<circle cx="22" cy="13" r="7" fill="' + skin + '"/>';
+      if (hat !== "ninja") {
+        s += '<path d="M15 12 A7 7 0 0 1 29 12 Q22 9 15 12 Z" fill="' + hair + '"/>';
+        if (hat !== "shades" && hat !== "mask" && hat !== "pirate") s += '<circle cx="25.6" cy="13.6" r="1" fill="#222"/>';
+      }
+    }
+    if (hat === "cap") s += '<path d="M15 12 A7 7 0 0 1 29 12 Z" fill="' + hc + '"/><rect x="23" y="10.4" width="9" height="2.4" rx="1.2" fill="' + hc + '"/>';
+    if (hat === "band") s += '<path d="M15 10 L9.5 7.5 L10.5 12.5 Z" fill="' + hc + '"/><rect x="15" y="8.8" width="14" height="2.8" fill="' + hc + '"/>';
+    if (hat === "shades") s += '<line x1="19" y1="12.6" x2="14.6" y2="12" stroke="#111" stroke-width="1.2"/><rect x="19" y="11.2" width="11" height="3.4" rx="1.3" fill="#111"/>';
+    if (hat === "glasses") s += '<circle cx="25.2" cy="12.8" r="2.5" fill="none" stroke="#222" stroke-width="1"/><circle cx="19.4" cy="12.8" r="2.5" fill="none" stroke="#222" stroke-width="1"/><line x1="21.9" y1="12.8" x2="22.7" y2="12.8" stroke="#222" stroke-width="1"/>';
+    if (hat === "ninja") s += '<circle cx="22" cy="13" r="7.4" fill="#161616"/><rect x="16.6" y="10.6" width="11.6" height="4.2" rx="1.7" fill="' + skin + '"/><circle cx="25.4" cy="12.8" r="1" fill="#222"/><path d="M14.8 8.6 L9 6.8 L10 12 Z" fill="' + hc + '"/><rect x="14.8" y="8.2" width="14.4" height="2.2" fill="' + hc + '"/>';
+    if (hat === "mask") s += '<rect x="16" y="10.6" width="13" height="3.8" rx="1.9" fill="' + hc + '"/><circle cx="25" cy="12.5" r="1" fill="#fff"/><circle cx="20.4" cy="12.5" r="1" fill="#fff"/>';
+    if (hat === "helmet") s += '<circle cx="22" cy="13" r="10" fill="#bde0fe" fill-opacity=".35" stroke="#e8eef3" stroke-width="2"/>';
+    if (hat === "crown") s += '<path d="M15.5 8.6 L15 1.8 L18.7 5.2 L22 1 L25.3 5.2 L29 1.8 L28.5 8.6 Z" fill="#f4c20d" stroke="#b8860b" stroke-width=".6"/>';
+    if (hat === "beanie") s += '<path d="M15 11.5 A7 7 0 0 1 29 11.5 Z" fill="' + hc + '"/><rect x="14.4" y="10" width="15.2" height="3" rx="1.3" fill="' + hc + '" stroke="rgba(0,0,0,.18)" stroke-width=".5"/><circle cx="22" cy="5" r="2.1" fill="' + h2 + '"/>';
+    if (hat === "top") s += '<rect x="14" y="7.8" width="16" height="2.4" rx="1" fill="#111"/><rect x="17" y="0.6" width="10" height="8" rx="1" fill="#111"/><rect x="17" y="6" width="10" height="2" fill="' + hc + '"/>';
+    if (hat === "phones") s += '<path d="M14.8 13 A7.2 7.2 0 0 1 29.2 13" fill="none" stroke="' + hc + '" stroke-width="1.8"/><rect x="12.6" y="11.5" width="3.6" height="6" rx="1.6" fill="' + hc + '"/><rect x="27.8" y="11.5" width="3.6" height="6" rx="1.6" fill="' + hc + '"/>';
+    if (hat === "santa") s += '<path d="M14.5 10.5 A7.5 7.5 0 0 1 29.5 10.5 Z" fill="#d62839"/><rect x="14" y="9.4" width="16" height="3" rx="1.5" fill="#fff"/><path d="M26 4 Q31 4 31 8" fill="none" stroke="#d62839" stroke-width="3"/><circle cx="31" cy="9" r="2" fill="#fff"/>';
+    if (hat === "wizard") s += '<path d="M14 9 L22 0.5 L30 9 Z" fill="' + hc + '"/><rect x="12.5" y="8.2" width="19" height="2.2" rx="1" fill="' + hc + '"/><circle cx="22" cy="5.2" r="1" fill="#ffd54f"/>';
+    if (hat === "pirate") s += '<path d="M15 11 A7 7 0 0 1 29 11 Z" fill="' + hc + '"/><path d="M28.5 9.5 L33.5 12 L28.5 13 Z" fill="' + hc + '"/><rect x="23.4" y="11.6" width="3.8" height="3.2" rx="1" fill="#111"/>';
+    if (hat === "straw") s += '<ellipse cx="22" cy="9.6" rx="11.5" ry="2.2" fill="#e0b24a"/><path d="M16 9.6 A6 5 0 0 1 28 9.6 Z" fill="#e0b24a"/><rect x="16" y="7.6" width="12" height="1.5" fill="' + hc + '"/>';
+    if (hat === "hard") s += '<path d="M14.5 11 A7.5 7.5 0 0 1 29.5 11 Z" fill="#ffca28"/><rect x="13.5" y="10.4" width="17" height="2" rx="1" fill="#ffca28"/><rect x="20.5" y="4" width="3" height="5" fill="#ffb300"/>';
+    if (hat === "chef") s += '<circle cx="17.5" cy="5.6" r="3" fill="#fff" stroke="#cfd8dc" stroke-width=".5"/><circle cx="26.5" cy="5.6" r="3" fill="#fff" stroke="#cfd8dc" stroke-width=".5"/><circle cx="22" cy="3.8" r="3.5" fill="#fff" stroke="#cfd8dc" stroke-width=".5"/><rect x="16" y="7.8" width="12" height="2.6" rx=".8" fill="#fff" stroke="#cfd8dc" stroke-width=".5"/>';
+    if (hat === "cowboy") s += '<ellipse cx="22" cy="9.6" rx="11.5" ry="2" fill="' + hc + '"/><path d="M16.8 9.6 Q16.5 3.6 22 4.8 Q27.5 3.6 27.2 9.6 Z" fill="' + hc + '"/>';
+    if (hat === "bunny") s += '<ellipse cx="18.6" cy="3" rx="1.9" ry="5.2" fill="' + hc + '" stroke="rgba(0,0,0,.15)" stroke-width=".4"/><ellipse cx="25.4" cy="3" rx="1.9" ry="5.2" fill="' + hc + '" stroke="rgba(0,0,0,.15)" stroke-width=".4"/><ellipse cx="18.6" cy="3.4" rx=".8" ry="3" fill="#f48fb1"/><ellipse cx="25.4" cy="3.4" rx=".8" ry="3" fill="#f48fb1"/>';
+    if (hat === "cat") s += '<path d="M15.2 9 L15.8 2.2 L20.8 7 Z" fill="' + hc + '"/><path d="M28.8 9 L28.2 2.2 L23.2 7 Z" fill="' + hc + '"/>';
+    if (hat === "halo") s += '<ellipse cx="22" cy="3.6" rx="6" ry="1.8" fill="none" stroke="#ffd54f" stroke-width="1.6"/>';
+    if (hat === "flower") s += '<circle cx="27" cy="6.2" r="1.5" fill="#f48fb1"/><circle cx="29.2" cy="8" r="1.5" fill="#f48fb1"/><circle cx="24.8" cy="8" r="1.5" fill="#f48fb1"/><circle cx="26" cy="4.6" r="1.5" fill="#f48fb1"/><circle cx="28.2" cy="4.6" r="1.5" fill="#f48fb1"/><circle cx="27" cy="6.4" r="1.1" fill="#ffd54f"/>';
+    s += arm("a", false);
+    return '<svg viewBox="0 0 40 52" aria-hidden="true">' + s + "</svg>";
+  }
+
+  function refreshRunner() { $("runnerBox").innerHTML = runnerSVG(skinById(save.equipped)); }
+
+  /* ---------- coins ---------- */
+  function updateCoins(bump) {
+    $("coins").textContent = save.coins;
+    $("shopCoins").textContent = save.coins;
+    if (bump) { var p = $("purse"); p.classList.remove("bump"); void p.offsetWidth; p.classList.add("bump"); }
+  }
+  function toast(msg) {
+    var t = $("toast"); t.textContent = msg; t.classList.add("show");
+    clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove("show"); }, 2200);
+  }
+
+  /* ---------- sound ---------- */
+  var actx = null;
+  function audio() {
+    if (!actx) { try { var C = window.AudioContext || window.webkitAudioContext; if (C) actx = new C(); } catch (e) { actx = null; } }
+    if (actx && actx.state === "suspended") { try { actx.resume(); } catch (e) {} }
+    return actx;
+  }
+  function tone(freq, dur, type, vol, delay) {
+    var c = audio(); if (!c) return;
+    var t = c.currentTime + (delay || 0);
+    var o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.006);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(c.destination);
+    o.start(t); o.stop(t + dur + 0.02);
+  }
+  function sfx(kind) {
+    if (!save.sound) return;
+    try {
+      if (kind === "key") { tone(520 + Math.random() * 120, 0.06, "triangle", 0.16); tone(1400, 0.02, "square", 0.03); }
+      else if (kind === "bad") { tone(150, 0.16, "sawtooth", 0.1); }
+      else if (kind === "win") { [523, 659, 784, 1047].forEach(function (f, i) { tone(f, 0.22, "triangle", 0.16, i * 0.09); }); }
+      else if (kind === "done") { tone(392, 0.2, "triangle", 0.14); tone(330, 0.3, "triangle", 0.14, 0.12); }
+      else if (kind === "coin") { tone(988, 0.1, "square", 0.08); tone(1319, 0.3, "square", 0.08, 0.09); }
+    } catch (e) {}
+  }
+  function syncSound() {
+    var b = $("soundBtn");
+    b.setAttribute("aria-pressed", String(!!save.sound));
+    $("soundTxt").textContent = save.sound ? "សំឡេង៖ បើក" : "សំឡេង៖ បិទ";
+    $("sndWave").style.display = save.sound ? "" : "none";
+  }
+  $("soundBtn").addEventListener("click", function (e) {
+    e.currentTarget.blur(); save.sound = !save.sound; persist(); syncSound(); sfx("key");
+  });
+
+  /* ---------- keyboard ---------- */
+  function baseOf(c) {
+    if (c >= "A" && c <= "Z") return { k: c.toLowerCase(), s: true };
+    if (SHIFTMAP[c]) return { k: SHIFTMAP[c], s: true };
+    return { k: c, s: false };
+  }
+  function buildKeyboard() {
+    var kb = $("kb"); kb.innerHTML = ""; keyMap = {};
+    function mk(label, id, grow, cls) {
+      var d = document.createElement("div"); d.className = "key" + (cls ? " " + cls : ""); d.textContent = label;
+      d.style.flexGrow = grow; if (id) keyMap[id] = d; return d;
+    }
+    function chars(str, dec) {
+      return str.split("").map(function (c) { return [c, c, 1, dec && dec.indexOf(c) > -1 ? "dec" : (HOME.indexOf(c) > -1 ? "home" : "")]; });
+    }
+    var rows = [
+      chars("`1234567890-=", "`=").concat([["Backspace", "\u232B", 2, "dec"]]),
+      [["Tab", "Tab", 1.5, "dec"]].concat(chars("qwertyuiop[]", "[]")).concat([["\\", "\\", 1.5, "dec"]]),
+      [["Caps", "Caps", 1.75, "dec"]].concat(chars("asdfghjkl;'")).concat([["Enter", "Enter", 2.25, "dec"]]),
+      [["ShiftL", "Shift", 2.25, "dec"]].concat(chars("zxcvbnm,./")).concat([["ShiftR", "Shift", 2.75, "dec"]])
+    ];
+    rows.forEach(function (r) {
+      var row = document.createElement("div"); row.className = "row";
+      r.forEach(function (k) { row.appendChild(mk(k[1], k[0], k[2], k[3])); });
+      kb.appendChild(row);
+    });
+    var last = document.createElement("div"); last.className = "row";
+    var l = document.createElement("div"); l.className = "sp"; last.appendChild(l);
+    last.appendChild(mk("space", " ", 6.25, "space"));
+    var r2 = document.createElement("div"); r2.className = "sp"; last.appendChild(r2);
+    kb.appendChild(last);
+  }
+  function markNext() {
+    var old = document.querySelectorAll(".key.next");
+    for (var i = 0; i < old.length; i++) old[i].classList.remove("next");
+    if (state.done || state.idx >= state.chars.length) return;
+    var b = baseOf(state.chars[state.idx]);
+    if (keyMap[b.k]) keyMap[b.k].classList.add("next");
+    if (b.s) keyMap[LEFT.indexOf(b.k) > -1 ? "ShiftR" : "ShiftL"].classList.add("next");
+  }
+  function pulse(id) {
+    var el = keyMap[id]; if (!el) return;
+    el.classList.remove("press"); void el.offsetWidth; el.classList.add("press");
+    setTimeout(function () { el.classList.remove("press"); }, 220);
+  }
+  function flash(c, ok) {
+    var b = baseOf(c), el = keyMap[b.k]; if (!el) return;
+    var cl = ok ? "press" : "badp";
+    el.classList.remove("press", "badp"); void el.offsetWidth;
+    el.classList.add(cl); setTimeout(function () { el.classList.remove(cl); }, 220);
+  }
+
+  /* ---------- practice ---------- */
+  function makeText(lv, n) {
+    var L = LEVELS[lv];
+    if (L.sentences) {
+      var pool = L.sentences.slice().sort(function () { return Math.random() - 0.5; });
+      var w = [];
+      for (var i = 0; w.length < n; i++) w = w.concat(pool[i % pool.length].split(" "));
+      return w.slice(0, n);
+    }
+    var list = L.words.split(" "), out = [], prev = "";
+    while (out.length < n) {
+      var x = pick(list);
+      if (x === prev && list.length > 1) continue;
+      out.push(x); prev = x;
+    }
+    return out;
+  }
+
+  function renderPicker() {
+    var L = LEVELS[state.level];
+    $("lvNow").innerHTML = "<b>" + (state.level + 1) + ". " + L.name + "</b><span>" + L.km + " · " + L.desc + "</span>";
+    $("lvPrev").disabled = state.level === 0;
+    $("lvNext").disabled = state.level >= LEVELS.length - 1 || !unlocked(state.level + 1);
+  }
+
+  function placeRunner() {
+    if (!state.els.length) return;
+    var el = state.els[Math.min(state.idx, state.els.length - 1)];
+    if (!el) return;
+    var r = $("runner"), rw = r.offsetWidth || 24, rh = r.offsetHeight || 31;
+    var x = el.offsetLeft + el.offsetWidth / 2 - rw / 2;
+    var y = el.offsetTop + el.offsetHeight * 0.2 - rh;
+    $("runner").style.transform = "translate(" + x + "px," + y + "px)";
+  }
+  function setRunning(on) {
+    var r = $("runner");
+    if (on) { r.classList.add("run"); } else { r.classList.remove("run"); }
+  }
+
+  function newRound() {
+    clearInterval(state.timer); clearTimeout(idleT);
+    var words = makeText(state.level, state.count);
+    state.words = words; state.text = words.join(" "); state.chars = state.text.split("");
+    state.idx = 0; state.started = false; state.keys = 0; state.good = 0; state.done = false;
+    var box = $("text"); box.innerHTML = ""; state.els = [];
+    words.forEach(function (w, wi) {
+      var ws = document.createElement("span"); ws.className = "word";
+      (w + (wi < words.length - 1 ? " " : "")).split("").forEach(function (c) {
+        var s = document.createElement("span"); s.className = "ch"; s.textContent = c === " " ? "\u00a0" : c;
+        ws.appendChild(s); state.els.push(s);
+      });
+      box.appendChild(ws);
+    });
+    state.els[0].classList.add("cur");
+    $("result").hidden = true;
+    $("runner").classList.remove("win", "oops"); setRunning(false);
+    updateStats(); markNext(); renderPicker();
+    $("hint").hidden = document.activeElement === $("field");
+    placeRunner();
+    if (curPage === "practice") $("field").focus({ preventScroll: true });
+  }
+
+  function elapsed() { return state.started ? (Date.now() - state.t0) / 1000 : 0; }
+  function currentWord() {
+    var t = state.text.slice(0, state.idx);
+    return t.length === 0 ? 0 : t.split(" ").length - (t.slice(-1) === " " ? 0 : 1);
+  }
+  function updateStats() {
+    var t = elapsed();
+    var wpm = t > 0 ? Math.round((state.good / 5) / (t / 60)) : 0;
+    var acc = state.keys ? Math.round((state.good / state.keys) * 100) : 100;
+    $("sWpm").textContent = wpm; $("sAcc").textContent = acc + "%"; $("sTime").textContent = t.toFixed(1) + "s";
+    $("sProg").textContent = Math.min(currentWord(), state.words.length) + "/" + state.words.length;
+    return { wpm: wpm, acc: acc, t: t };
+  }
+
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+
+  function finish() {
+    state.done = true; clearInterval(state.timer); clearTimeout(idleT);
+    var r = updateStats();
+    $("sProg").textContent = state.words.length + "/" + state.words.length;
+    var L = LEVELS[state.level];
+    var passed = r.acc >= 90;
+    var base = Math.round((state.good / 5) * (r.acc / 100));
+    var bonus = passed ? 5 + state.level + 1 : 0;
+    var first = passed && !save.passed[L.id] ? 25 : 0;
+    var total = base + bonus + first;
+    if (!save.best[L.id] || r.wpm > save.best[L.id]) save.best[L.id] = r.wpm;
+    if (passed) save.passed[L.id] = true;
+    save.coins += total; save.earned += total; save.rounds++; save.words += state.words.length; save.accSum += r.acc;
+    var d = new Date();
+    save.history.unshift({ t: pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes()), lv: state.level + 1, wpm: r.wpm, acc: r.acc, coins: total, n: state.words.length });
+    save.history = save.history.slice(0, 15);
+    save.level = state.level; save.count = state.count;
+    persist(); updateCoins(true); renderPicker();
+    var parts = "ពាក្យ " + base + (bonus ? " + ជាប់កម្រិត " + bonus : "") + (first ? " + លើកដំបូង " + first : "");
+    $("rMsg").innerHTML = (passed ? "ជាប់កម្រិត! Level passed." : "ស្ទើរតែហើយ។ Aim for 90% accuracy.") +
+      "<small>" + r.wpm + " WPM · " + r.acc + "% · " + r.t.toFixed(1) + "s</small>" +
+      '<small><span class="coin"></span> +' + total + " coin (" + parts + ")</small>";
+    $("next").hidden = !(state.level < LEVELS.length - 1);
+    $("result").hidden = false;
+    setRunning(false); $("runner").classList.add("win");
+    sfx(passed ? "win" : "done");
+    markNext();
+  }
+
+  document.addEventListener("keydown", function (e) {
+    if (curPage !== "practice") return;
+    if (e.key === "Escape") { e.preventDefault(); newRound(); return; }
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (state.done) { if (e.key === " ") e.preventDefault(); return; }
+    var k = e.key;
+    if (k === "Backspace") {
+      e.preventDefault(); pulse("Backspace"); sfx("key");
+      if (state.idx > 0) {
+        state.els[state.idx].classList.remove("cur");
+        state.idx--; state.els[state.idx].className = "ch cur";
+        markNext(); updateStats(); placeRunner();
+      }
+      return;
+    }
+    if (k.length !== 1) return;
+    e.preventDefault();
+    $("hint").hidden = true;
+    if (!state.started) { state.started = true; state.t0 = Date.now(); state.timer = setInterval(updateStats, 200); }
+    var want = state.chars[state.idx], ok = k === want;
+    state.keys++; if (ok) state.good++;
+    flash(want === " " && ok ? " " : k, ok);
+    sfx(ok ? "key" : "bad");
+    state.els[state.idx].className = "ch " + (ok ? "ok" : "no");
+    state.idx++;
+    var r = $("runner");
+    if (!ok) { r.classList.remove("oops"); void r.offsetWidth; r.classList.add("oops"); }
+    setRunning(true); clearTimeout(idleT); idleT = setTimeout(function () { setRunning(false); }, 600);
+    if (state.idx >= state.chars.length) { placeRunner(); finish(); return; }
+    state.els[state.idx].classList.add("cur");
+    markNext(); updateStats(); placeRunner();
+  });
+
+  var field = $("field");
+  field.addEventListener("focus", function () { field.classList.add("focus"); $("hint").hidden = true; });
+  field.addEventListener("blur", function () { field.classList.remove("focus"); if (!state.done) $("hint").hidden = false; });
+  field.addEventListener("click", function () { field.focus(); });
+
+  $("counts").addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    state.count = parseInt(b.getAttribute("data-n"), 10); save.count = state.count; persist();
+    syncCounts(); b.blur(); newRound();
+  });
+  function syncCounts() {
+    Array.prototype.forEach.call($("counts").children, function (x) { x.setAttribute("aria-pressed", String(parseInt(x.getAttribute("data-n"), 10) === state.count)); });
+  }
+  function gotoLevel(i) { state.level = i; save.level = i; persist(); newRound(); }
+  $("lvPrev").addEventListener("click", function (e) { e.currentTarget.blur(); if (state.level > 0) gotoLevel(state.level - 1); });
+  $("lvNext").addEventListener("click", function (e) { e.currentTarget.blur(); if (state.level < LEVELS.length - 1 && unlocked(state.level + 1)) gotoLevel(state.level + 1); });
+  $("fresh").addEventListener("click", function (e) { e.currentTarget.blur(); newRound(); });
+  $("again").addEventListener("click", function (e) { e.currentTarget.blur(); newRound(); });
+  $("next").addEventListener("click", function (e) { e.currentTarget.blur(); gotoLevel(state.level + 1); });
+
+  /* ---------- levels page ---------- */
+  function renderLevels() {
+    var g = $("lvlGrid"); g.innerHTML = "";
+    LEVELS.forEach(function (L, i) {
+      var open = unlocked(i), done = !!save.passed[L.id];
+      var b = document.createElement("button");
+      b.className = "lvl" + (done ? " done" : "");
+      b.disabled = !open;
+      if (i === state.level) b.setAttribute("aria-current", "true");
+      var st = !open ? "Locked" : (save.best[L.id] ? "Best " + save.best[L.id] + " WPM" : "New");
+      b.innerHTML = '<span class="n">' + (done ? "&#10003;" : i + 1) + '</span><div class="t"><b>' + L.name + "</b><span>" + L.km + "</span><small>" + L.desc + '</small></div><div class="r">' + st + "</div>";
+      b.addEventListener("click", function () { gotoLevel(i); location.hash = "#practice"; });
+      g.appendChild(b);
+    });
+  }
+
+  /* ---------- shop page ---------- */
+  var shopFilter = "all";
+  function renderShop() {
+    updateCoins(false);
+    var g = $("skins"); g.innerHTML = "";
+    var ownedN = 0; SKINS.forEach(function (k) { if (save.owned[k.id]) ownedN++; });
+    $("shopCount").textContent = "ទិញរួច " + ownedN + "/" + SKINS.length + " · Owned";
+    Array.prototype.forEach.call($("shopFilter").children, function (x) { x.setAttribute("aria-pressed", String(x.getAttribute("data-f") === shopFilter)); });
+    SKINS.forEach(function (sk) {
+      var owned = !!save.owned[sk.id], on = save.equipped === sk.id;
+      if (shopFilter === "owned" && !owned) return;
+      if (shopFilter === "buy" && (owned || save.coins < sk.price)) return;
+      var c = document.createElement("div"); c.className = "skin" + (on ? " on" : "");
+      var label, dis = false;
+      if (on) { label = "កំពុងពាក់ · Equipped"; dis = true; }
+      else if (owned) { label = "ពាក់ · Equip"; }
+      else if (save.coins >= sk.price) { label = "ទិញ · Buy"; }
+      else { label = "ខ្វះ " + (sk.price - save.coins) + " coin"; dis = true; }
+      c.innerHTML = '<div class="prev run"><div class="rbox">' + runnerSVG(sk) + '</div></div><div class="info"><div><b>' + sk.name + "</b><span>" + sk.km + '</span></div><div class="price">' +
+        (owned ? "ទិញរួច · Owned" : '<span class="coin"></span>' + sk.price) + '</div><button class="btn' + (on ? " ghost" : "") + '"' + (dis ? " disabled" : "") + ">" + label + "</button></div>";
+      c.querySelector("button").addEventListener("click", function () {
+        if (!owned) {
+          if (save.coins < sk.price) return;
+          save.coins -= sk.price; save.owned[sk.id] = true; save.equipped = sk.id;
+          toast("ទិញបានហើយ! " + sk.name); sfx("coin");
+        } else { save.equipped = sk.id; toast("កំពុងពាក់ " + sk.name); sfx("key"); }
+        persist(); updateCoins(true); refreshRunner(); renderShop();
+      });
+      g.appendChild(c);
+    });
+    if (!g.children.length) g.innerHTML = '<p class="empty">មិនមានរបស់ក្នុងបញ្ជីនេះទេ។ · Nothing here yet.</p>';
+  }
+  $("shopFilter").addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    shopFilter = b.getAttribute("data-f"); b.blur(); renderShop();
+  });
+
+  /* ---------- stats page ---------- */
+  function renderStats() {
+    var best = 0, passedN = 0;
+    LEVELS.forEach(function (L) { if (save.best[L.id] > best) best = save.best[L.id]; if (save.passed[L.id]) passedN++; });
+    var avg = save.rounds ? Math.round(save.accSum / save.rounds) + "%" : "—";
+    var tiles = [
+      ["វគ្គ · Rounds", save.rounds], ["ពាក្យបានវាយ · Words typed", save.words], ["WPM ល្អបំផុត · Best WPM", best || "—"],
+      ["ភាពត្រឹមត្រូវមធ្យម · Avg accuracy", avg], ["Coin ដែលបានទាំងអស់ · Coins earned", save.earned], ["កម្រិតជាប់ · Levels passed", passedN + "/" + LEVELS.length]
+    ];
+    $("tiles").innerHTML = tiles.map(function (t) { return '<div class="stat"><div class="v">' + t[1] + '</div><div class="k">' + t[0] + "</div></div>"; }).join("");
+    var max = Math.max(40, best);
+    $("bars").innerHTML = LEVELS.map(function (L, i) {
+      var v = save.best[L.id] || 0;
+      return '<div class="brow"><span class="nm">' + (i + 1) + ". " + L.name + '</span><span class="tr"><span class="fl" style="display:block;width:' + Math.round(v / max * 100) + '%"></span></span><span class="vl">' + (v || "—") + "</span></div>";
+    }).join("");
+    if (!save.history.length) { $("hist").innerHTML = '<div class="empty">មិនទាន់មានវគ្គនៅឡើយទេ។ ទៅទំព័រហាត់វាយ ដើម្បីចាប់ផ្ដើម។ · No rounds yet.</div>'; }
+    else {
+      $("hist").innerHTML = "<table><thead><tr><th>ពេល</th><th>Level</th><th>ពាក្យ</th><th>WPM</th><th>Acc</th><th>Coin</th></tr></thead><tbody>" +
+        save.history.map(function (h) { return "<tr><td>" + h.t + "</td><td>" + h.lv + "</td><td>" + h.n + "</td><td>" + h.wpm + "</td><td>" + h.acc + "%</td><td>+" + h.coins + "</td></tr>"; }).join("") + "</tbody></table>";
+    }
+    renderAccount();
+    var rb = $("reset"); rb.textContent = "លុបទិន្នន័យទាំងអស់ · Reset progress"; rb.setAttribute("data-sure", "");
+  }
+  function encodeSave() { try { return btoa(unescape(encodeURIComponent(JSON.stringify(save)))); } catch (e) { return ""; } }
+  function renderAccount() {
+    $("pname").value = save.name || "";
+    var m = $("savedMsg"), d = new Date(save.savedAt || Date.now());
+    if (storageOK) { m.className = "saved"; m.textContent = "✓ រក្សាទុកស្វ័យប្រវត្តិ · Auto-saved " + pad(d.getHours()) + ":" + pad(d.getMinutes()); }
+    else { m.className = "saved warn"; m.textContent = "កម្មវិធីរុករកមិនអនុញ្ញាតឱ្យរក្សាទុកទេ។ សូមចម្លងកូដខាងក្រោមទុក។ · Browser storage is blocked. Copy the code below."; }
+    $("codeOut").value = encodeSave();
+  }
+  $("pname").addEventListener("input", function (e) { save.name = e.target.value.slice(0, 24); persist(); });
+  $("copyCode").addEventListener("click", function () {
+    var t = $("codeOut"); t.focus(); t.select();
+    var done = function () { toast("បានចម្លងកូដ"); };
+    try { navigator.clipboard.writeText(t.value).then(done, function () { toast("សូមចុច Ctrl+C ដើម្បីចម្លង"); }); } catch (e) { toast("សូមចុច Ctrl+C ដើម្បីចម្លង"); }
+  });
+  $("importBtn").addEventListener("click", function () {
+    var msg = $("importMsg"), code = $("codeIn").value.trim();
+    try {
+      var obj = JSON.parse(decodeURIComponent(escape(atob(code))));
+      if (!obj || typeof obj.coins !== "number" || typeof obj.owned !== "object") throw new Error("bad");
+      var fresh = DEFAULTS(); for (var k in obj) fresh[k] = obj[k];
+      save = fresh; save.welcome = true; save.owned.starter = true;
+      state.level = Math.min(save.level || 0, LEVELS.length - 1); state.count = [10, 25, 50].indexOf(save.count) > -1 ? save.count : 25;
+      persist(); syncCounts(); syncSound(); updateCoins(false); refreshRunner(); renderStats(); newRound();
+      $("codeIn").value = ""; msg.textContent = "នាំចូលបានជោគជ័យ។ · Imported."; toast("នាំចូលបានជោគជ័យ");
+    } catch (e) { msg.textContent = "កូដមិនត្រឹមត្រូវ។ · Invalid code."; }
+  });
+  $("reset").addEventListener("click", function (e) {
+    var b = e.currentTarget;
+    if (!b.hasAttribute("data-sure")) { b.setAttribute("data-sure", "1"); b.textContent = "ចុចម្ដងទៀតដើម្បីបញ្ជាក់ · Click again to confirm"; return; }
+    var keepName = save.name, keepSnd = save.sound;
+    save = DEFAULTS(); save.name = keepName; save.sound = keepSnd;
+    state.level = 0; state.count = 25; syncCounts();
+    persist(); updateCoins(false); refreshRunner(); renderStats(); newRound(); toast("បានលុបទិន្នន័យ");
+  });
+
+  /* ---------- router ---------- */
+  var PAGES = ["practice", "levels", "shop", "stats", "help"];
+  function route() {
+    var h = (location.hash || "").replace("#", "");
+    if (PAGES.indexOf(h) < 0) h = "practice";
+    curPage = h;
+    Array.prototype.forEach.call(document.querySelectorAll("[data-page]"), function (s) { s.hidden = s.getAttribute("data-page") !== h; });
+    Array.prototype.forEach.call($("nav").children, function (a) {
+      if (a.getAttribute("data-p") === h) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    });
+    if (h === "practice") { placeRunner(); $("field").focus({ preventScroll: true }); }
+    if (h === "levels") renderLevels();
+    if (h === "shop") renderShop();
+    if (h === "stats") renderStats();
+  }
+  window.addEventListener("hashchange", route);
+  window.addEventListener("resize", placeRunner);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeRunner);
+
+  /* ---------- start ---------- */
+  buildKeyboard();
+  refreshRunner();
+  syncCounts();
+  syncSound();
+  updateCoins(false);
+  newRound();
+  route();
+  $("hint").hidden = false;
+})();
+</script>
+</body>
+</html>
